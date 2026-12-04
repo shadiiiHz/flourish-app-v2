@@ -160,13 +160,21 @@ function SeasonalItems({ items, theme: themeId }: SeasonalItemsProps) {
           />
 )}
           {yaldaMode && (
-            <Image
-              src="/assets/yalda/watermelon.webp"
-              alt=""
-              width={400}
-              height={249}
-              className="h-10 w-10 shrink-0 object-contain md:h-18 md:w-18"
-            />
+            <motion.span
+              aria-hidden="true"
+              className="flex shrink-0"
+              animate={{ rotate: [-3, 3, -3], y: [0, -2, 0], scale: [1, 1.03, 1] }}
+              transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+              style={{ transformOrigin: "50% 80%" }}
+            >
+              <Image
+                src="/assets/yalda/watermelon.webp"
+                alt=""
+                width={400}
+                height={249}
+                className="h-10 w-10 shrink-0 object-contain md:h-18 md:w-18"
+              />
+            </motion.span>
           )}
           {!halloweenMode && !yaldaMode && (
           <span className="flex h-10 w-10 md:h-18 md:w-18 items-center justify-center shrink-0 overflow-hidden bg-transparent">

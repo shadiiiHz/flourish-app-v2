@@ -153,7 +153,7 @@ function Categories({ tabs, categoriesByTab }: CategoriesProps) {
                 className="group flex gap-2 sm:gap-1 snap-start flex-col items-center justify-center rounded-[1.75rem] border border-sand-50 bg-white text-center shadow-[0_16px_40px_-24px_rgba(138,84,39,0.35)] transition-colors hover:border-sand-100/70 hover:bg-sand-50/20 sm:rounded-[2rem] p-4 sm:p-2"
               >
                 <img
-                  src={image}
+                  src={image || "/assets/placeholder.png"}
                   alt=""
                   className="h-12 w-12 object-cover rounded-full bg-transparent sm:h-15 sm:w-15"
                 />
