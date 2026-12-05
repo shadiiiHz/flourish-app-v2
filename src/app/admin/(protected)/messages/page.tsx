@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Cake, ChevronDown, Gift, Mail, MailOpen, Trash2 } from "lucide-react";
+import { Cake, ChevronDown, Gift, Mail, MailOpen, Trash2, Wallet } from "lucide-react";
 import {
   ApiError,
   adminBulkDeleteMessages,
@@ -16,6 +16,7 @@ import ConfirmModal from "@/components/ConfirmModal";
 
 const TYPE_ICON: Record<AdminMessage["type"], typeof Cake> = {
   birthday: Cake,
+  cashback_expiry: Wallet,
 };
 
 function formatMessageDate(iso: string): string {

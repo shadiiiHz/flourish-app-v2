@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from "@prisma/client";
 import { prisma } from "./prisma.js";
+import { sendCashbackExpiryReminders } from "./walletExpirySms.js";
 import { applyLoyaltyDecay, getCustomerPoints, getLoyaltyTiers, tierForPoints } from "./loyalty.js";
 
 /** How long a cashback grant stays spendable before it's clawed back — see expireStaleWalletCashback. */
@@ -307,9 +308,12 @@ const CASHBACK_SWEEP_INTERVAL_MS = 24 * 60 * 60 * 1000;
  */
 export function startWalletCashbackExpiryCron(): void {
   const sweep = () => {
-    expireStaleWalletCashback().catch((err) => {
-      console.error("Failed to sweep expired wallet cashback:", err);
-    });
+    expireStaleWalletCashback()
+      .catch((err) => {
+        console.error("Failed to sweep expired wallet cashback:", err);
+      })
+      // After the sweep, so grants that just expired are never reminded about.
+      .then(sendCashbackExpiryReminders);
   };
   sweep();
   setInterval(sweep, CASHBACK_SWEEP_INTERVAL_MS);

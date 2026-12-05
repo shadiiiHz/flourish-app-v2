@@ -401,6 +401,11 @@ model WalletTransaction {
    * a second click is a no-op instead of double-deducting the wallet.
    */
   reversedAt      DateTime?
+  /**
+   * Only set on "cashback" rows: when the "your cashback is about to expire"
+   * SMS covering this grant was sent, so the daily sweep never texts twice.
+   */
+  expiryReminderSentAt DateTime?
   createdAt       DateTime              @default(now())
 }
 
@@ -416,6 +421,7 @@ model AdminUser {
 
 enum AdminMessageType {
   birthday
+  cashback_expiry
 }
 
 /// A notification inbox for the admin — e.g. "it's this customer's birthday, generate their discount code".

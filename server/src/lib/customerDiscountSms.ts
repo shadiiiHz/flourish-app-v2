@@ -5,12 +5,15 @@ import { gregorianToJalali } from "./jalali.js";
 
 const PERSIAN_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
 
+export function toPersianDigits(text: string): string {
+  return text.replace(/\d/g, (d) => PERSIAN_DIGITS[Number(d)]);
+}
+
 /** The Jalali (Tehran) calendar date of `date` as "۱۴۰۵/۰۷/۲۵". */
-function formatJalaliDate(date: Date): string {
+export function formatJalaliDate(date: Date): string {
   const { year, month, day } = getTehranDateParts(date);
   const { jy, jm, jd } = gregorianToJalali(year, month, day);
-  const text = `${jy}/${String(jm).padStart(2, "0")}/${String(jd).padStart(2, "0")}`;
-  return text.replace(/\d/g, (d) => PERSIAN_DIGITS[Number(d)]);
+  return toPersianDigits(`${jy}/${String(jm).padStart(2, "0")}/${String(jd).padStart(2, "0")}`);
 }
 
 /**
