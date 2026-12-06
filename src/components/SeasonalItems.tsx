@@ -131,7 +131,7 @@ function SeasonalItems({ items, theme: themeId }: SeasonalItemsProps) {
 )}
 
         {christmasMode && (
-          <div className="pointer-events-none absolute left-1/2 top-0 z-20 w-12 -translate-x-1/2 -translate-y-[2px] sm:w-14 md:w-16">
+          <div className="pointer-events-none absolute left-1/2 top-0 z-20 hidden w-12 -translate-x-1/2 -translate-y-[2px] sm:block sm:w-14 md:w-16">
             <motion.div
               aria-hidden="true"
               animate={{ rotate: [-1.5, 1.5, -1.5] }}
@@ -251,7 +251,7 @@ function SeasonalItems({ items, theme: themeId }: SeasonalItemsProps) {
         <div className="relative">
           {/* Santa's sleigh rests on the first card (bottom on its top edge), gently rocking. */}
           {christmasMode && (
-            <div className="pointer-events-none absolute bottom-[calc(100%-0.25rem)] left-10 z-20 w-16 md:left-5 md:w-28">
+            <div className="pointer-events-none absolute bottom-[calc(100%-0.25rem)] left-[4.25rem] z-20 w-14 md:left-7 md:w-24">
               <motion.div
                 aria-hidden="true"
                 animate={{ y: [0, -4, 0], rotate: [-2, 2, -2] }}

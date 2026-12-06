@@ -115,7 +115,7 @@ function Categories({ tabs, categoriesByTab }: CategoriesProps) {
           animate={{ y: [0, -5, 0], rotate: [-1.5, 1.5, -1.5] }}
           transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
           style={{ scaleX: -1 }}
-          className="pointer-events-none absolute right-3 top-20 z-10 w-24 select-none sm:right-8 sm:top-12 sm:w-32 lg:right-[max(2rem,calc(50%-34rem))] lg:w-44"
+          className="pointer-events-none absolute right-3 top-28 z-10 w-24 select-none sm:right-8 sm:top-12 sm:w-32 lg:right-[max(2rem,calc(50%-34rem))] lg:w-44"
         />
       )}
       <div className="mx-auto max-w-6xl">
