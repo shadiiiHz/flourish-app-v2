@@ -4,7 +4,6 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
-import Image from "next/image";
 import { useSiteStatus } from "@/context/SiteStatusContext";
 import type { Category, CategoryTab, CategoryTabId } from "../config/siteConfig";
 
