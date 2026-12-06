@@ -1,2 +1,2 @@
 -- AlterEnum
-ALTER TYPE "AdminMessageType" ADD VALUE 'cashback_expiry';
+ALTER TYPE "AdminMessageType" ADD VALUE IF NOT EXISTS 'cashback_expiry';
