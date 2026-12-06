@@ -73,6 +73,27 @@ function getTehranOffsetMinutes(date: Date): number {
   return Math.round((asUtc - date.getTime()) / 60000);
 }
 
+/** The Tehran wall-clock hour (0-23) of `date`. */
+export function getTehranHour(date: Date): number {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: TEHRAN_TIME_ZONE,
+    hour12: false,
+    hour: "2-digit",
+  }).formatToParts(date);
+  return Number(parts.find((p) => p.type === "hour")?.value ?? 0) % 24;
+}
+
+/** The next real instant (strictly after `now`) at which the Tehran wall clock reads `hour`:00. */
+export function nextTehranHour(hour: number, now: Date): Date {
+  for (let dayOffset = 0; dayOffset <= 2; dayOffset++) {
+    const { year, month, day } = getTehranDateParts(new Date(now.getTime() + dayOffset * 86400000));
+    const approx = new Date(Date.UTC(year, month - 1, day, hour, 0, 0, 0));
+    const candidate = new Date(approx.getTime() - getTehranOffsetMinutes(approx) * 60000);
+    if (candidate.getTime() > now.getTime()) return candidate;
+  }
+  throw new Error("nextTehranHour: no upcoming occurrence found");
+}
+
 /** The real instant of 23:59:59.999 Tehran wall-clock time, on the same Tehran calendar date as `date`. */
 export function tehranEndOfDay(date: Date): Date {
   const { year, month, day } = getTehranDateParts(date);
