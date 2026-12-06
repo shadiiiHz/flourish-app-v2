@@ -3,7 +3,7 @@ import SiteShell from "@/components/SiteShell";
 import { getSiteStatus } from "@/lib/api";
 
 export default async function SiteLayout({ children }: { children: ReactNode }) {
-  const { siteClosed, manuallyClosed, businessHoursEnabled, businessHoursStart, businessHoursEnd, halloweenMode, yaldaMode } =
+  const { siteClosed, manuallyClosed, businessHoursEnabled, businessHoursStart, businessHoursEnd, halloweenMode, yaldaMode, christmasMode } =
     await getSiteStatus();
   return (
     <SiteShell
@@ -14,6 +14,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
       businessHoursEnd={businessHoursEnd}
       halloweenMode={halloweenMode}
       yaldaMode={yaldaMode}
+      christmasMode={christmasMode}
     >
       {children}
     </SiteShell>

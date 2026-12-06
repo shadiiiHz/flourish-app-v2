@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { MenuItem } from "../config/siteConfig";
 import ProductCard from "./ProductCard";
-import { SEASONAL_THEMES, YALDA_THEME_COLORS } from "../config/seasonalThemes";
+import { CHRISTMAS_THEME_COLORS, SEASONAL_THEMES, YALDA_THEME_COLORS } from "../config/seasonalThemes";
 import type { SeasonalThemeId } from "../lib/api";
 import Image from "next/image";
 import { useSiteStatus } from "@/context/SiteStatusContext";
@@ -30,7 +30,7 @@ function SeasonalArt({ season, file, ...props }: { season: SeasonalThemeId; file
 }
 
 function SeasonalItems({ items, theme: themeId }: SeasonalItemsProps) {
-  const { halloweenMode, yaldaMode } = useSiteStatus();
+  const { halloweenMode, yaldaMode, christmasMode } = useSiteStatus();
   const trackRef = useRef<HTMLDivElement>(null);
   const [sliderState, setSliderState] = useState({
     overflowing: false,
@@ -84,7 +84,11 @@ function SeasonalItems({ items, theme: themeId }: SeasonalItemsProps) {
   if (items.length === 0) return null;
 
   const seasonTheme = SEASONAL_THEMES[themeId] ?? SEASONAL_THEMES.spring;
-  const theme = yaldaMode ? { ...seasonTheme, ...YALDA_THEME_COLORS } : seasonTheme;
+  const theme = christmasMode
+    ? { ...seasonTheme, ...CHRISTMAS_THEME_COLORS }
+    : yaldaMode
+      ? { ...seasonTheme, ...YALDA_THEME_COLORS }
+      : seasonTheme;
 
   return (
     <section className="relative px-3 py-8 sm:px-6">
@@ -92,10 +96,22 @@ function SeasonalItems({ items, theme: themeId }: SeasonalItemsProps) {
         className="relative mx-auto max-w-6xl rounded-[2rem] border p-4 backdrop-blur-xl sm:p-7"
         style={{
           background: theme.panelBackground,
-          borderColor: theme.panelBorder,
-          boxShadow: theme.panelShadow,
+          borderColor: theme.panelBorder,          boxShadow: theme.panelShadow,
         }}
       >
+        {christmasMode && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-10 rounded-[2rem] opacity-[0.05]"
+            style={{
+              backgroundImage: "url(/assets/christmas/bells-pattern-tile.webp), url(/assets/christmas/bells-pattern-tile.webp)",
+              backgroundRepeat: "repeat",
+              backgroundSize: "170px auto",
+              backgroundPosition: "0 0, 85px 85px",
+            }}
+          />
+        )}
+
         {halloweenMode && (
 <div className="pointer-events-none absolute left-1/2 top-0 z-20 hidden w-36 -translate-x-1/2 -translate-y-[16%] sm:block md:w-40">
           <motion.div
@@ -113,6 +129,25 @@ function SeasonalItems({ items, theme: themeId }: SeasonalItemsProps) {
           </motion.div>
         </div>
 )}
+
+        {christmasMode && (
+          <div className="pointer-events-none absolute left-1/2 top-0 z-20 w-12 -translate-x-1/2 -translate-y-[2px] sm:w-14 md:w-16">
+            <motion.div
+              aria-hidden="true"
+              animate={{ rotate: [-1.5, 1.5, -1.5] }}
+              transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+              style={{ transformOrigin: "50% 0%" }}
+            >
+              <Image
+                src="/assets/christmas/mistletoe-wreath.webp"
+                alt=""
+                width={519}
+                height={800}
+                className="h-auto w-full select-none"
+              />
+            </motion.div>
+          </div>
+        )}
 
         {yaldaMode && (
           <Image
@@ -137,7 +172,7 @@ function SeasonalItems({ items, theme: themeId }: SeasonalItemsProps) {
           </span>
         )}
 
-        {!halloweenMode && !yaldaMode && themeId !== "winter" && (
+        {!halloweenMode && !yaldaMode && !christmasMode && themeId !== "winter" && (
         <span className="pointer-events-none absolute top-0 left-0 z-20 flex h-25 w-25 shrink-0 items-start justify-center overflow-hidden md:-top-8 md:h-64 md:w-64">
           <SeasonalArt
             season={themeId}
@@ -176,7 +211,17 @@ function SeasonalItems({ items, theme: themeId }: SeasonalItemsProps) {
               />
             </motion.span>
           )}
-          {!halloweenMode && !yaldaMode && (
+          {christmasMode && (
+            <Image
+              src="/assets/christmas/gingerbread.webp"
+              alt=""
+              aria-hidden="true"
+              width={492}
+              height={512}
+              className="h-8 w-8 shrink-0 object-contain md:h-14 md:w-14"
+            />
+          )}
+          {!halloweenMode && !yaldaMode && !christmasMode && (
           <span className="flex h-10 w-10 md:h-18 md:w-18 items-center justify-center shrink-0 overflow-hidden bg-transparent">
             <SeasonalArt
               season={themeId}
@@ -204,8 +249,27 @@ function SeasonalItems({ items, theme: themeId }: SeasonalItemsProps) {
         </div>
 
         <div className="relative">
+          {/* Santa's sleigh rests on the first card (bottom on its top edge), gently rocking. */}
+          {christmasMode && (
+            <div className="pointer-events-none absolute bottom-[calc(100%-0.25rem)] left-10 z-20 w-16 md:left-5 md:w-28">
+              <motion.div
+                aria-hidden="true"
+                animate={{ y: [0, -4, 0], rotate: [-2, 2, -2] }}
+                transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
+                style={{ transformOrigin: "50% 90%" }}
+              >
+                <Image
+                  src="/assets/christmas/santa-sleigh.webp"
+                  alt=""
+                  width={800}
+                  height={731}
+                  className="h-auto w-full select-none"
+                />
+              </motion.div>
+            </div>
+          )}
           {/* Winter snowman stands on the first card (feet on its top edge). */}
-          {!halloweenMode && !yaldaMode && themeId === "winter" && (
+          {!halloweenMode && !yaldaMode && !christmasMode && themeId === "winter" && (
             <Image
               src="/assets/winter/snowman.webp"
               alt=""

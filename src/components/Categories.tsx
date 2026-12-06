@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
+import Image from "next/image";
 import { useSiteStatus } from "@/context/SiteStatusContext";
 import type { Category, CategoryTab, CategoryTabId } from "../config/siteConfig";
 
@@ -30,7 +31,7 @@ interface CategoriesProps {
 
 function Categories({ tabs, categoriesByTab }: CategoriesProps) {
   const router = useRouter();
-  const { halloweenMode, yaldaMode } = useSiteStatus();
+  const { halloweenMode, yaldaMode, christmasMode } = useSiteStatus();
   const [activeTab, setActiveTab] = useState<CategoryTabId>("bakery");
   const categories = categoriesByTab[activeTab];
   const trackRef = useRef<HTMLDivElement>(null);
@@ -103,6 +104,18 @@ function Categories({ tabs, categoriesByTab }: CategoriesProps) {
           animate={{ y: [0, -4, 0], rotate: [-2, 2, -2] }}
           transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
           className="pointer-events-none absolute right-3 top-14 z-10 w-16 select-none sm:right-8 sm:top-6 sm:w-20 lg:right-[max(2rem,calc(50%-34rem))] lg:w-28"
+        />
+      )}
+      {christmasMode && (
+        <motion.img
+          src="/assets/christmas/santa-sleigh-reindeer.webp"
+          alt=""
+          aria-hidden
+          draggable={false}
+          animate={{ y: [0, -5, 0], rotate: [-1.5, 1.5, -1.5] }}
+          transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+          style={{ scaleX: -1 }}
+          className="pointer-events-none absolute right-3 top-20 z-10 w-24 select-none sm:right-8 sm:top-12 sm:w-32 lg:right-[max(2rem,calc(50%-34rem))] lg:w-44"
         />
       )}
       <div className="mx-auto max-w-6xl">

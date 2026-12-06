@@ -38,6 +38,7 @@ export default function SiteShell({
   businessHoursEnd = "22:30",
   halloweenMode = false,
   yaldaMode = false,
+  christmasMode = false,
 }: {
   children: ReactNode;
   siteClosed?: boolean;
@@ -47,6 +48,7 @@ export default function SiteShell({
   businessHoursEnd?: string;
   halloweenMode?: boolean;
   yaldaMode?: boolean;
+  christmasMode?: boolean;
 }) {
   const router = useRouter();
 
@@ -68,6 +70,7 @@ export default function SiteShell({
       businessHoursEnd={businessHoursEnd}
       halloweenMode={halloweenMode}
       yaldaMode={yaldaMode}
+      christmasMode={christmasMode}
     >
       <div className="relative min-h-svh overflow-x-clip bg-cream text-cocoa-900">
         <div

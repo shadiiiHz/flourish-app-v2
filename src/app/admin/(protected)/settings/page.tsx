@@ -8,6 +8,7 @@ import {
   ArrowUp,
   Clock,
   Flower2,
+  TreePine,
   ImagePlus,
   Ghost,
   KeyRound,
@@ -141,6 +142,7 @@ function AdminSettingsPage() {
         setSeasonalTheme(s.seasonalTheme ?? "spring");
         setHalloweenMode(s.halloweenMode ?? false);
         setYaldaMode(s.yaldaMode ?? false);
+        setChristmasMode(s.christmasMode ?? false);
       })
       .finally(() => setLoading(false));
   }, []);
@@ -197,42 +199,46 @@ function AdminSettingsPage() {
   const [yaldaSaving, setYaldaSaving] = useState(false);
   const [yaldaError, setYaldaError] = useState<string | null>(null);
 
-  // Halloween and Yalda decorate the same spots, so turning one on switches the other off.
-  const handleHalloweenToggle = async () => {
-    if (halloweenSaving) return;
-    const previous = halloweenMode;
-    const previousYalda = yaldaMode;
-    setHalloweenError(null);
-    setHalloweenSaving(true);
-    setHalloweenMode(!previous);
-    if (!previous) setYaldaMode(false);
-    try {
-      await adminUpdateSettings({ halloweenMode: !previous, ...(!previous && { yaldaMode: false }) });
-    } catch (err) {
-      setHalloweenMode(previous);
-      setYaldaMode(previousYalda);
-      setHalloweenError(err instanceof ApiError ? err.message : "خطا در ذخیره‌سازی");
-    } finally {
-      setHalloweenSaving(false);
-    }
-  };
+  const [christmasMode, setChristmasMode] = useState(false);
+  const [christmasSaving, setChristmasSaving] = useState(false);
+  const [christmasError, setChristmasError] = useState<string | null>(null);
 
-  const handleYaldaToggle = async () => {
-    if (yaldaSaving) return;
-    const previous = yaldaMode;
-    const previousHalloween = halloweenMode;
-    setYaldaError(null);
-    setYaldaSaving(true);
-    setYaldaMode(!previous);
-    if (!previous) setHalloweenMode(false);
+  // Halloween, Yalda and Christmas decorate the same spots, so turning one on switches the others off.
+  const handleDecorationToggle = async (key: "halloweenMode" | "yaldaMode" | "christmasMode") => {
+    const modes = { halloweenMode, yaldaMode, christmasMode };
+    const setters = {
+      halloweenMode: setHalloweenMode,
+      yaldaMode: setYaldaMode,
+      christmasMode: setChristmasMode,
+    };
+    const savingSetters = {
+      halloweenMode: setHalloweenSaving,
+      yaldaMode: setYaldaSaving,
+      christmasMode: setChristmasSaving,
+    };
+    const errorSetters = {
+      halloweenMode: setHalloweenError,
+      yaldaMode: setYaldaError,
+      christmasMode: setChristmasError,
+    };
+    if (halloweenSaving || yaldaSaving || christmasSaving) return;
+    const turningOn = !modes[key];
+    const previous = modes;
+    errorSetters[key](null);
+    savingSetters[key](true);
+    const next = { halloweenMode: false, yaldaMode: false, christmasMode: false, [key]: turningOn };
+    // Turning a decoration off leaves the others untouched; turning one on clears the rest.
+    const payload = turningOn ? next : { [key]: false };
+    (Object.keys(setters) as (keyof typeof setters)[]).forEach((k) => {
+      if (turningOn || k === key) setters[k](next[k]);
+    });
     try {
-      await adminUpdateSettings({ yaldaMode: !previous, ...(!previous && { halloweenMode: false }) });
+      await adminUpdateSettings(payload);
     } catch (err) {
-      setYaldaMode(previous);
-      setHalloweenMode(previousHalloween);
-      setYaldaError(err instanceof ApiError ? err.message : "خطا در ذخیره‌سازی");
+      (Object.keys(setters) as (keyof typeof setters)[]).forEach((k) => setters[k](previous[k]));
+      errorSetters[key](err instanceof ApiError ? err.message : "خطا در ذخیره‌سازی");
     } finally {
-      setYaldaSaving(false);
+      savingSetters[key](false);
     }
   };
 
@@ -664,8 +670,8 @@ function AdminSettingsPage() {
             <input
               type="checkbox"
               checked={halloweenMode}
-              onChange={handleHalloweenToggle}
-              disabled={halloweenSaving}
+              onChange={() => handleDecorationToggle("halloweenMode")}
+              disabled={halloweenSaving || yaldaSaving || christmasSaving}
               className="h-4 w-4 rounded border-cocoa-900/20 accent-sand-500"
             />
             نمایش تزئینات هالووین
@@ -681,7 +687,7 @@ function AdminSettingsPage() {
         </h2>
         <p className="mt-1 text-xs text-cocoa-500">
           با روشن بودن این گزینه، تصاویر و انیمیشن‌های شب یلدا در سایت نمایش داده می‌شوند. با خاموش کردن آن، سایت
-          بلافاصله به ظاهر عادی خودش برمی‌گردد. روشن کردن این گزینه، تزئینات هالووین را خاموش می‌کند.
+          بلافاصله به ظاهر عادی خودش برمی‌گردد. روشن کردن این گزینه، تزئینات هالووین و کریسمس را خاموش می‌کند.
         </p>
         {loading ? (
           <p className="mt-4 text-sm text-cocoa-500">در حال بارگذاری…</p>
@@ -690,14 +696,40 @@ function AdminSettingsPage() {
             <input
               type="checkbox"
               checked={yaldaMode}
-              onChange={handleYaldaToggle}
-              disabled={yaldaSaving}
+              onChange={() => handleDecorationToggle("yaldaMode")}
+              disabled={halloweenSaving || yaldaSaving || christmasSaving}
               className="h-4 w-4 rounded border-cocoa-900/20 accent-sand-500"
             />
             نمایش تزئینات شب یلدا
           </label>
         )}
         {yaldaError && <p className="mt-3 text-xs font-semibold text-danger-500">{yaldaError}</p>}
+      </div>
+
+      <div className="mb-4 break-inside-avoid rounded-[1.5rem] border border-sand-100 bg-white p-5">
+        <h2 className="flex items-center gap-2 text-sm font-bold text-cocoa-900">
+          <TreePine className="h-4.5 w-4.5 text-sand-500" />
+          تزئینات کریسمس
+        </h2>
+        <p className="mt-1 text-xs text-cocoa-500">
+          با روشن بودن این گزینه، تصاویر و انیمیشن‌های کریسمس در سایت نمایش داده می‌شوند. با خاموش کردن آن، سایت
+          بلافاصله به ظاهر عادی خودش برمی‌گردد. روشن کردن این گزینه، تزئینات هالووین و یلدا را خاموش می‌کند.
+        </p>
+        {loading ? (
+          <p className="mt-4 text-sm text-cocoa-500">در حال بارگذاری…</p>
+        ) : (
+          <label className="mt-4 flex items-center gap-2 text-sm font-semibold text-cocoa-700">
+            <input
+              type="checkbox"
+              checked={christmasMode}
+              onChange={() => handleDecorationToggle("christmasMode")}
+              disabled={halloweenSaving || yaldaSaving || christmasSaving}
+              className="h-4 w-4 rounded border-cocoa-900/20 accent-sand-500"
+            />
+            نمایش تزئینات کریسمس
+          </label>
+        )}
+        {christmasError && <p className="mt-3 text-xs font-semibold text-danger-500">{christmasError}</p>}
       </div>
 
       <div className="mb-4 break-inside-avoid rounded-[1.5rem] border border-sand-100 bg-white p-5">

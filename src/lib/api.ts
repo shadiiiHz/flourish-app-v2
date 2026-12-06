@@ -950,6 +950,7 @@ export async function getSiteStatus(): Promise<{
   menuBannerImage: string;
   halloweenMode: boolean;
   yaldaMode: boolean;
+  christmasMode: boolean;
 }> {
   try {
     // An operational toggle — never served stale from the SSR data cache;
@@ -964,6 +965,7 @@ export async function getSiteStatus(): Promise<{
       menuBannerImage: string | null;
       halloweenMode: boolean;
       yaldaMode: boolean;
+      christmasMode: boolean;
     }>("/api/settings/status", { next: { revalidate: 0 } });
     return {
       siteClosed: data.siteClosed,
@@ -977,6 +979,7 @@ export async function getSiteStatus(): Promise<{
         : DEFAULT_MENU_BANNER_IMAGE,
       halloweenMode: data.halloweenMode === true,
       yaldaMode: data.yaldaMode === true,
+      christmasMode: data.christmasMode === true,
     };
   } catch {
     return {
@@ -989,6 +992,7 @@ export async function getSiteStatus(): Promise<{
       menuBannerImage: DEFAULT_MENU_BANNER_IMAGE,
       halloweenMode: false,
       yaldaMode: false,
+      christmasMode: false,
     };
   }
 }
@@ -1009,6 +1013,7 @@ export interface AdminSettings {
   seasonalTheme: SeasonalThemeId;
   halloweenMode: boolean;
   yaldaMode: boolean;
+  christmasMode: boolean;
   /** Every this many Toman of an order's net items subtotal earns one loyalty point (new orders only). */
   loyaltyTomanPerPoint: number;
 }

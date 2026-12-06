@@ -45,6 +45,7 @@ catalogRouter.get(
       menuBannerImage: settings.menuBannerImage,
       halloweenMode: settings.halloweenMode,
       yaldaMode: settings.yaldaMode,
+      christmasMode: settings.christmasMode,
     });
   }),
 );

@@ -353,6 +353,10 @@ model Settings {
    */
   yaldaMode             Boolean  @default(false)
   /**
+   * Temporary Christmas decorations across the storefront. The admin can switch them off to restore the regular look.
+   */
+  christmasMode         Boolean  @default(false)
+  /**
    * Every this many Toman of an order's net items subtotal earns one loyalty point. Applies to new orders only — each order keeps the value it was placed with.
    */
   loyaltyTomanPerPoint  Int      @default(5000)

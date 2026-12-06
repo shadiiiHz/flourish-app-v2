@@ -18,6 +18,8 @@ interface SiteStatusContextValue {
   halloweenMode: boolean;
   /** Temporary Yalda decorations across the storefront; switched on/off by the admin. */
   yaldaMode: boolean;
+  /** Temporary Christmas decorations across the storefront; switched on/off by the admin. */
+  christmasMode: boolean;
 }
 
 const DEFAULT_STATUS: SiteStatusContextValue = {
@@ -28,6 +30,7 @@ const DEFAULT_STATUS: SiteStatusContextValue = {
   businessHoursEnd: "22:30",
   halloweenMode: false,
   yaldaMode: false,
+  christmasMode: false,
 };
 
 const SiteStatusContext = createContext<SiteStatusContextValue | null>(null);
@@ -52,9 +55,9 @@ export function SiteStatusProvider({
     let cancelled = false;
     const refresh = () => {
       getSiteStatus().then(
-        ({ siteClosed, manuallyClosed, businessHoursEnabled, businessHoursStart, businessHoursEnd, halloweenMode, yaldaMode }) => {
+        ({ siteClosed, manuallyClosed, businessHoursEnabled, businessHoursStart, businessHoursEnd, halloweenMode, yaldaMode, christmasMode }) => {
           if (!cancelled) {
-            setStatus({ siteClosed, manuallyClosed, businessHoursEnabled, businessHoursStart, businessHoursEnd, halloweenMode, yaldaMode });
+            setStatus({ siteClosed, manuallyClosed, businessHoursEnabled, businessHoursStart, businessHoursEnd, halloweenMode, yaldaMode, christmasMode });
           }
         },
       );

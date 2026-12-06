@@ -419,7 +419,7 @@ function CategoryMenuView({
                     >
                       <div className="mb-4 flex items-center gap-3">
                         <img
-                          src={category.image}
+                          src={category.image || "/assets/placeholder.png"}
                           alt=""
                           className="h-10 w-10 rounded-full bg-transparent object-cover"
                         />
