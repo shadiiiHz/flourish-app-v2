@@ -1,5 +1,4 @@
 import { prisma } from "./prisma.js";
-import { notifyTelegramAdminMessage } from "./telegram.js";
 import { generateBirthdayDiscountCode } from "./discountCodes.js";
 import {
   nextTehranMonthDayOccurrence,
@@ -105,7 +104,6 @@ export async function ensureBirthdayMessage(
       body,
     },
   });
-  await notifyTelegramAdminMessage("تولد مشتری 🎂", body);
 }
 
 /** Runs ensureBirthdayMessage for every customer who has a birthDate on file. */

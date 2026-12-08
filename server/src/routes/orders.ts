@@ -11,7 +11,6 @@ import { env } from "../lib/env.js";
 import { redeemWallet, refundWalletHold } from "../lib/wallet.js";
 import { sendPatternSms } from "../lib/sms.js";
 import { notifyLoyaltyUpgrade } from "../lib/loyaltyUpgradeSms.js";
-import { notifyTelegramNewOrder } from "../lib/telegram.js";
 import { formatOrderNumber } from "../lib/orderNumber.js";
 import { decrementStockForItems } from "../lib/stock.js";
 import { stockGroupId, stockGroupInclude } from "../lib/stockGroups.js";
@@ -26,8 +25,7 @@ import { resolveItemAddons, sumAddonPrices } from "../lib/addons.js";
  * Best-effort only — a MeliPayamak failure (no credit, rejected number, etc.)
  * must never fail the request, so errors are just logged.
  */
-async function notifyAdminOfNewOrder(orderNumber: number, orderId: string): Promise<void> {
-  await notifyTelegramNewOrder(orderId);
+async function notifyAdminOfNewOrder(orderNumber: number): Promise<void> {
   if (!env.melipayamakApiKey || !env.melipayamakAdminOrderBodyId || !env.adminNotifyPhone) return;
   try {
     await sendPatternSms(env.adminNotifyPhone, env.melipayamakAdminOrderBodyId, [
@@ -339,7 +337,7 @@ ordersRouter.post(
       if (orderType !== "preorder") {
         await decrementStockForItems(paidOrder.items);
       }
-      await notifyAdminOfNewOrder(order.orderNumber, order.id);
+      await notifyAdminOfNewOrder(order.orderNumber);
       await notifyLoyaltyUpgrade(customerId);
       res.status(201).json({ order: paidOrder, paymentUrl: null });
       return;
@@ -423,7 +421,7 @@ ordersRouter.get(
     if (order.orderType !== "preorder") {
       await decrementStockForItems(order.items);
     }
-    await notifyAdminOfNewOrder(order.orderNumber, order.id);
+    await notifyAdminOfNewOrder(order.orderNumber);
     await notifyLoyaltyUpgrade(order.customerId);
     res.redirect(`${env.appUrl}/checkout/result?status=paid&orderId=${order.id}`);
   }),

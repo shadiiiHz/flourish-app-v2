@@ -38,8 +38,6 @@ export const env = {
   melipayamakCashbackExpiryBodyId: process.env.MELIPAYAMAK_CASHBACK_EXPIRY_BODY_ID
     ? Number(process.env.MELIPAYAMAK_CASHBACK_EXPIRY_BODY_ID)
     : undefined,
-  telegramBotToken: process.env.TELEGRAM_BOT_TOKEN,
-  telegramChatId: process.env.TELEGRAM_CHAT_ID,
   adminNotifyPhone: process.env.ADMIN_NOTIFY_PHONE,
   zarinpalMerchantId: process.env.ZARINPAL_MERCHANT_ID,
   zarinpalSandbox: process.env.ZARINPAL_SANDBOX === "true",
