@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Cake, ChevronDown, Gift, Mail, MailOpen, Trash2, Wallet } from "lucide-react";
+import { Cake, CheckCheck, ChevronDown, Gift, Mail, MailOpen, Trash2, Wallet } from "lucide-react";
 import {
   ApiError,
   adminBulkDeleteMessages,
@@ -9,6 +9,7 @@ import {
   adminDeleteMessage,
   adminGetMessages,
   adminMarkMessageRead,
+  adminMarkMessagesRead,
 } from "@/lib/api";
 import { toPersianDigits } from "@/lib/formatNumber";
 import type { AdminMessage } from "@/types/admin";
@@ -227,6 +228,22 @@ function AdminMessagesPage() {
     });
   };
 
+  const unreadSelectedIds = messages.filter((m) => selectedIds.has(m.id) && !m.isRead).map((m) => m.id);
+  const unreadSelectedCount = unreadSelectedIds.length;
+  const allSelected = messages.length > 0 && selectedIds.size === messages.length;
+
+  const handleMarkSelectedRead = async () => {
+    setError(null);
+    const ids = unreadSelectedIds;
+    try {
+      await adminMarkMessagesRead(ids);
+      setMessages((prev) => prev.map((m) => (selectedIds.has(m.id) ? { ...m, isRead: true } : m)));
+      setSelectedIds(new Set());
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "خطا در خوانده‌شدن پیام‌ها");
+    }
+  };
+
   const toggleSelect = (id: string) => {
     setSelectedIds((prev) => {
       const next = new Set(prev);
@@ -273,16 +290,30 @@ function AdminMessagesPage() {
             اعلان‌هایی مثل تولد مشتریان — از همین‌جا می‌تونی کد تخفیف تولدشون رو ایجاد کنی.
           </p>
         </div>
-        {selectedIds.size > 0 && (
-          <button
-            type="button"
-            onClick={() => setBulkDeleteOpen(true)}
-            className="flex items-center gap-1.5 rounded-full bg-danger-500 px-4 py-2 text-xs font-bold text-white shadow-[0_10px_20px_-8px_rgba(193,97,90,0.6)] transition-transform hover:scale-[1.02] active:scale-95"
-          >
-            <Trash2 className="h-3.5 w-3.5" />
-            حذف {toPersianDigits(String(selectedIds.size))} پیام
-          </button>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {unreadSelectedCount > 0 && (
+            <button
+              type="button"
+              onClick={handleMarkSelectedRead}
+              className="flex items-center gap-1.5 rounded-full border border-sand-400 bg-white px-4 py-2 text-xs font-bold text-sand-600 transition-transform hover:scale-[1.02] active:scale-95"
+            >
+              {allSelected ? <CheckCheck className="h-3.5 w-3.5" /> : <MailOpen className="h-3.5 w-3.5" />}
+              {allSelected
+                ? "خوانده‌شدن همه"
+                : `خوانده‌شدن ${toPersianDigits(String(unreadSelectedCount))} پیام`}
+            </button>
+          )}
+          {selectedIds.size > 0 && (
+            <button
+              type="button"
+              onClick={() => setBulkDeleteOpen(true)}
+              className="flex items-center gap-1.5 rounded-full bg-danger-500 px-4 py-2 text-xs font-bold text-white shadow-[0_10px_20px_-8px_rgba(193,97,90,0.6)] transition-transform hover:scale-[1.02] active:scale-95"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              حذف {toPersianDigits(String(selectedIds.size))} پیام
+            </button>
+          )}
+        </div>
       </div>
 
       {error && <p className="mt-3 text-xs font-semibold text-danger-500">{error}</p>}

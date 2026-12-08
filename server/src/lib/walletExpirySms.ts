@@ -2,6 +2,7 @@ import { env } from "./env.js";
 import { formatJalaliDate, toPersianDigits } from "./customerDiscountSms.js";
 import { prisma } from "./prisma.js";
 import { sendPatternSms } from "./sms.js";
+import { notifyTelegramAdminMessage } from "./telegram.js";
 import { getTehranHour, nextTehranHour } from "./tehranDate.js";
 
 /** How many days before a cashback grant expires its owner gets the reminder SMS. */
@@ -107,6 +108,10 @@ export async function sendCashbackExpiryReminders(): Promise<void> {
             },
           })
           .catch((err) => console.error("Failed to create cashback expiry admin message:", err));
+        await notifyTelegramAdminMessage(
+          "یادآوری انقضای کش‌بک 💰",
+          `پیامک یادآوری انقضای کش‌بک برای ${name} ارسال شد: ${amountText} تومان تا تاریخ ${dateText} اعتبار دارد.`,
+        );
       } catch (err) {
         console.error("Failed to send cashback expiry reminder SMS:", err);
       }

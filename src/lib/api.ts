@@ -1149,6 +1149,13 @@ export function adminMarkMessageRead(id: string) {
   return apiFetch<AdminMessage>(`/api/admin/messages/${id}/read`, { method: "PATCH" });
 }
 
+export function adminMarkMessagesRead(ids: string[]) {
+  return apiFetch("/api/admin/messages/read-bulk", {
+    method: "PATCH",
+    body: JSON.stringify({ ids }),
+  });
+}
+
 export function adminCreateBirthdayDiscountFromMessage(id: string, percent: number) {
   return apiFetch<AdminDiscountCode>(`/api/admin/messages/${id}/birthday-discount`, {
     method: "POST",

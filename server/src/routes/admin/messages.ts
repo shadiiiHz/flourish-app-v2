@@ -47,6 +47,22 @@ adminMessagesRouter.patch(
 
 const bulkDeleteSchema = z.object({ ids: z.array(z.string().min(1)).min(1) });
 
+adminMessagesRouter.patch(
+  "/read-bulk",
+  asyncHandler(async (req, res) => {
+    const parsed = bulkDeleteSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "شناسه‌های نامعتبر" });
+      return;
+    }
+    await prisma.adminMessage.updateMany({
+      where: { id: { in: parsed.data.ids }, isRead: false },
+      data: { isRead: true },
+    });
+    res.status(204).end();
+  }),
+);
+
 adminMessagesRouter.delete(
   "/bulk",
   asyncHandler(async (req, res) => {
