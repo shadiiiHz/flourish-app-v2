@@ -25,12 +25,31 @@ import { resolveItemAddons, sumAddonPrices } from "../lib/addons.js";
  * Best-effort only — a MeliPayamak failure (no credit, rejected number, etc.)
  * must never fail the request, so errors are just logged.
  */
-async function notifyAdminOfNewOrder(orderNumber: number): Promise<void> {
+async function notifyAdminOfNewOrder(order: {
+  orderNumber: number;
+  customerId: string | null;
+  customerName: string | null;
+  customerPhone: string;
+}): Promise<void> {
+  const formattedNumber = formatOrderNumber(order.orderNumber);
+
+  // Lands in the admin inbox; the admin panel plays a sound when a new unread message shows up.
+  try {
+    await prisma.adminMessage.create({
+      data: {
+        type: "new_order",
+        customerId: order.customerId,
+        title: "سفارش جدید 🛍️",
+        body: `سفارش ${formattedNumber} از طرف ${order.customerName || order.customerPhone} ثبت شد.`,
+      },
+    });
+  } catch (err) {
+    console.error("Failed to create admin inbox message for new order:", err);
+  }
+
   if (!env.melipayamakApiKey || !env.melipayamakAdminOrderBodyId || !env.adminNotifyPhone) return;
   try {
-    await sendPatternSms(env.adminNotifyPhone, env.melipayamakAdminOrderBodyId, [
-      formatOrderNumber(orderNumber),
-    ]);
+    await sendPatternSms(env.adminNotifyPhone, env.melipayamakAdminOrderBodyId, [formattedNumber]);
   } catch (err) {
     console.error("Failed to notify admin of new order:", err);
   }
@@ -337,7 +356,7 @@ ordersRouter.post(
       if (orderType !== "preorder") {
         await decrementStockForItems(paidOrder.items);
       }
-      await notifyAdminOfNewOrder(order.orderNumber);
+      await notifyAdminOfNewOrder(paidOrder);
       await notifyLoyaltyUpgrade(customerId);
       res.status(201).json({ order: paidOrder, paymentUrl: null });
       return;
@@ -421,7 +440,7 @@ ordersRouter.get(
     if (order.orderType !== "preorder") {
       await decrementStockForItems(order.items);
     }
-    await notifyAdminOfNewOrder(order.orderNumber);
+    await notifyAdminOfNewOrder(order);
     await notifyLoyaltyUpgrade(order.customerId);
     res.redirect(`${env.appUrl}/checkout/result?status=paid&orderId=${order.id}`);
   }),

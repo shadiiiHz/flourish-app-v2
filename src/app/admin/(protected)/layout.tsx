@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -56,6 +56,8 @@ export default function AdminProtectedLayout({ children }: { children: ReactNode
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
+  const lastUnreadCountRef = useRef<number | null>(null);
+  const playChimeRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     setCollapsed(window.localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "true");
@@ -63,11 +65,68 @@ export default function AdminProtectedLayout({ children }: { children: ReactNode
 
   useEffect(() => {
     if (!isAuthenticated) return;
+    let audioCtx: AudioContext | null = null;
+
+    const getAudioCtx = () => {
+      if (!audioCtx) {
+        const Ctx =
+          window.AudioContext ??
+          (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      return audioCtx;
+    };
+    // Browsers keep audio suspended until the page gets a user gesture.
+    const unlockAudio = () => void getAudioCtx()?.resume().catch(() => {});
+    window.addEventListener("pointerdown", unlockAudio);
+    window.addEventListener("keydown", unlockAudio);
+
+    const playChime = () => {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      // Soft two-note bell: [frequency Hz, delay s, duration s, volume]
+      const notes: [number, number, number, number][] = [
+        [1319, 0, 0.9, 0.3],
+        [1760, 0.18, 1.1, 0.22],
+        [2637, 0.18, 0.6, 0.06],
+      ];
+      notes.forEach(([freq, delay, duration, volume]) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const start = ctx.currentTime + delay;
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(volume, start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + duration + 0.02);
+      });
+    };
+
+    playChimeRef.current = playChime;
+
+    return () => {
+      playChimeRef.current = null;
+      window.removeEventListener("pointerdown", unlockAudio);
+      window.removeEventListener("keydown", unlockAudio);
+      void audioCtx?.close().catch(() => {});
+    };
+  }, [isAuthenticated]);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
     let cancelled = false;
     const refresh = () => {
       adminGetUnreadMessageCount()
         .then(({ count }) => {
-          if (!cancelled) setUnreadCount(count);
+          if (cancelled) return;
+          const previous = lastUnreadCountRef.current;
+          lastUnreadCountRef.current = count;
+          // A higher unread count means a new inbox message (e.g. a new site order) arrived.
+          if (previous !== null && count > previous) playChimeRef.current?.();
+          setUnreadCount(count);
         })
         .catch(() => {});
     };

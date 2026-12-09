@@ -426,6 +426,7 @@ model AdminUser {
 enum AdminMessageType {
   birthday
   cashback_expiry
+  new_order
 }
 
 /// A notification inbox for the admin — e.g. "it's this customer's birthday, generate their discount code".

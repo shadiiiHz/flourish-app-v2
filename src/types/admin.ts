@@ -175,7 +175,7 @@ export interface AdminCustomer {
 export type { WalletTransactionType, WalletTransaction as AdminWalletTransaction } from "./order";
 export { WALLET_TRANSACTION_TYPE_LABELS } from "./order";
 
-export type AdminMessageType = "birthday" | "cashback_expiry";
+export type AdminMessageType = "birthday" | "cashback_expiry" | "new_order";
 
 export interface AdminMessage {
   id: string;

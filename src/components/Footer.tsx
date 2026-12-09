@@ -200,6 +200,17 @@ function Footer() {
                   تمامی حقوق مادی و معنوی، متعلق به بوتیک نان و شیرینی فلوریش است. ©{" "}
                   {currentPersianYear}
                 </p>
+                <p className="text-center text-xs text-cocoa-500 sm:text-right sm:text-sm">
+                  طراحی و توسعه توسط{" "}
+                  <a
+                    href="https://t.me/sha_adi_hz"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-bold text-cocoa-700 transition-colors hover:text-sand-500"
+                  >
+                    <span dir="ltr">@sha_adi_hz</span>
+                  </a>
+                </p>
               </div>
               <a
                 referrerPolicy="origin"
