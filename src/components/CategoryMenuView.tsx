@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { CalendarClock, Clock, MapPin, Phone, Wallet } from "lucide-react";
 import { siteConfig, type Category, type CategoryTab, type CategoryTabId } from "@/config/siteConfig";
@@ -231,7 +232,10 @@ function CategoryMenuView({
       {walletCashbackPercent > 0 && (
         <section className="px-3 pt-4 sm:px-6">
           <div className="mx-auto flex max-w-6xl justify-start">
-            <div className="flex w-fit items-center gap-2.5 rounded-2xl border border-sand-100 bg-white/80 px-3 py-3 shadow-[0_15px_40px_-25px_rgba(138,84,39,0.35)] backdrop-blur-xl">
+            <Link
+              href="/club"
+              className="flex w-fit items-center gap-2.5 rounded-2xl border border-sand-100 bg-white/80 px-3 py-3 shadow-[0_15px_40px_-25px_rgba(138,84,39,0.35)] backdrop-blur-xl transition hover:border-sand-300"
+            >
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sand-500 text-white shadow-[0_8px_16px_-6px_rgba(164,72,25,0.6)]">
                 <Wallet className="h-4 w-4" strokeWidth={1.9} />
               </span>
@@ -243,7 +247,7 @@ function CategoryMenuView({
                   تا {toPersianDigits(String(walletCashbackPercent))} درصد اعتبار بازگشتی به کیف پول، بر اساس سطح باشگاه مشتریان
                 </p>
               </div>
-            </div>
+            </Link>
           </div>
         </section>
       )}
