@@ -6,6 +6,9 @@ import { applyLoyaltyDecay, getCustomerPoints, getLoyaltyTiers, tierForPoints } 
 export const CASHBACK_EXPIRY_DAYS = 30;
 const CASHBACK_EXPIRY_MS = CASHBACK_EXPIRY_DAYS * 24 * 60 * 60 * 1000;
 
+/** Wallet rows that are expiring, spend-once grants: order cashback, and manual admin credits, which behave the same. */
+export const EXPIRING_GRANT_TYPES: ("cashback" | "admin_credit")[] = ["cashback", "admin_credit"];
+
 /**
  * Marks `amount` of the customer's oldest still-active cashback grants as
  * used, oldest (soonest to expire) first, so spent cashback isn't later
@@ -21,7 +24,7 @@ async function consumeCashbackLots(
   let remaining = amount;
   if (remaining <= 0) return;
   const lots = await tx.walletTransaction.findMany({
-    where: { customerId, type: "cashback", remainingAmount: { gt: 0 } },
+    where: { customerId, type: { in: EXPIRING_GRANT_TYPES }, remainingAmount: { gt: 0 } },
     orderBy: { createdAt: "asc" },
   });
   for (const lot of lots) {
@@ -70,6 +73,41 @@ export async function adminDeductWallet(
       },
     });
     await consumeCashbackLots(tx, customerId, amount);
+    return customer.walletBalance;
+  });
+}
+
+/** Largest balance the Int column can hold. */
+const MAX_WALLET_BALANCE = 2_147_483_647;
+
+/**
+ * Manual admin credit to a customer's wallet. Returns the new balance, or null when the credit
+ * would overflow the balance column. Treated exactly like order cashback: recorded as a grant
+ * that is spent oldest-first and expires after CASHBACK_EXPIRY_DAYS if unspent.
+ */
+export async function adminCreditWallet(
+  customerId: string,
+  amount: number,
+  note: string,
+): Promise<number | null> {
+  return prisma.$transaction(async (tx) => {
+    const credited = await tx.customer.updateMany({
+      where: { id: customerId, walletBalance: { lte: MAX_WALLET_BALANCE - amount } },
+      data: { walletBalance: { increment: amount } },
+    });
+    if (credited.count === 0) return null;
+    const customer = await tx.customer.findUniqueOrThrow({ where: { id: customerId } });
+    await tx.walletTransaction.create({
+      data: {
+        customerId,
+        type: "admin_credit",
+        amount,
+        balanceAfter: customer.walletBalance,
+        note,
+        remainingAmount: amount,
+        expiresAt: new Date(Date.now() + CASHBACK_EXPIRY_MS),
+      },
+    });
     return customer.walletBalance;
   });
 }
@@ -255,7 +293,7 @@ export async function getRetainedOrderCashback(orderId: string): Promise<number>
 export async function expireStaleWalletCashback(customerId?: string): Promise<void> {
   const staleLots = await prisma.walletTransaction.findMany({
     where: {
-      type: "cashback",
+      type: { in: EXPIRING_GRANT_TYPES },
       remainingAmount: { gt: 0 },
       expiresAt: { lte: new Date() },
       ...(customerId ? { customerId } : {}),

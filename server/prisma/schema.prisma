@@ -54,6 +54,7 @@ enum WalletTransactionType {
   cashback_reversal
   cashback_expired
   admin_deduction
+  admin_credit
 }
 
 model HeroSlide {

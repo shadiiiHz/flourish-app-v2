@@ -9,6 +9,7 @@ import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
 import {
   ApiError,
+  adminCreditCustomerWallet,
   adminDeductCustomerWallet,
   adminGetCustomerWalletTransactions,
   adminGetLoyaltyTiers,
@@ -296,9 +297,10 @@ function LoyaltyTiersForm() {
 const customerLabel = (c: AdminCustomer) =>
   `${[c.firstName, c.lastName].filter(Boolean).join(" ") || "بدون نام"} — ${c.phone}`;
 
-/** Admin picks a customer and an amount (capped at their balance) to deduct from their wallet. */
-function DeductWalletForm({ onDone }: { onDone: () => void }) {
+/** Admin picks a customer and an amount to add to their wallet, or to deduct from it (capped at their balance). */
+function ManageWalletForm({ onDone }: { onDone: () => void }) {
   const [open, setOpen] = useState(false);
+  const [mode, setMode] = useState<"credit" | "deduct">("deduct");
   const [listOpen, setListOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<AdminCustomer[]>([]);
@@ -319,7 +321,8 @@ function DeductWalletForm({ onDone }: { onDone: () => void }) {
   }, [open, listOpen, query, selected]);
 
   const value = Number(amount) || 0;
-  const overBalance = !!selected && value > selected.walletBalance;
+  const isCredit = mode === "credit";
+  const overBalance = !isCredit && !!selected && value > selected.walletBalance;
   const canSubmit = !!selected && value > 0 && !overBalance && !saving;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -329,16 +332,18 @@ function DeductWalletForm({ onDone }: { onDone: () => void }) {
     setSuccess(null);
     setSaving(true);
     try {
-      const res = await adminDeductCustomerWallet(selected.id, value);
+      const res = isCredit
+        ? await adminCreditCustomerWallet(selected.id, value)
+        : await adminDeductCustomerWallet(selected.id, value);
       setSuccess(
-        `${value.toLocaleString("fa-IR")} تومان کسر شد. موجودی جدید: ${res.walletBalance.toLocaleString("fa-IR")} تومان`,
+        `${value.toLocaleString("fa-IR")} تومان ${isCredit ? "اضافه" : "کسر"} شد. موجودی جدید: ${res.walletBalance.toLocaleString("fa-IR")} تومان`,
       );
       setSelected(null);
       setQuery("");
       setAmount("");
       onDone();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "خطا در کسر مبلغ");
+      setError(err instanceof ApiError ? err.message : "خطا در ثبت تغییر موجودی");
     } finally {
       setSaving(false);
     }
@@ -357,7 +362,7 @@ function DeductWalletForm({ onDone }: { onDone: () => void }) {
       >
         <span className="flex items-center gap-2">
           <WalletIcon className="h-4.5 w-4.5 text-sand-500" />
-          کسر دستی از کیف پول مشتری
+          افزایش یا کسر دستی کیف پول مشتری
         </span>
         <ChevronDown
           className={`h-4.5 w-4.5 text-sand-500 transition-transform ${open ? "rotate-180" : ""}`}
@@ -365,6 +370,32 @@ function DeductWalletForm({ onDone }: { onDone: () => void }) {
       </button>
       {open && (
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_12rem_auto] sm:items-end">
+          <div className="flex gap-2 sm:col-span-3">
+            {(
+              [
+                ["credit", "افزایش موجودی"],
+                ["deduct", "کسر از موجودی"],
+              ] as const
+            ).map(([m, label]) => (
+              <button
+                key={m}
+                type="button"
+                onClick={() => {
+                  setMode(m);
+                  setError(null);
+                  setSuccess(null);
+                }}
+                aria-pressed={mode === m}
+                className={`rounded-full px-4 py-2 text-xs font-bold transition-colors ${
+                  mode === m
+                    ? "bg-sand-500 text-white"
+                    : "border border-sand-100 text-cocoa-700 hover:bg-sand-50"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
           <div className="relative">
             <label className="mb-1 block text-xs font-semibold text-cocoa-600">مشتری</label>
             <input
@@ -407,7 +438,7 @@ function DeductWalletForm({ onDone }: { onDone: () => void }) {
           </div>
           <div>
             <label className="mb-1 block text-xs font-semibold text-cocoa-600">
-              مبلغ کسر (تومان)
+              {isCredit ? "مبلغ افزایش (تومان)" : "مبلغ کسر (تومان)"}
             </label>
             <input
               type="text"
@@ -433,6 +464,11 @@ function DeductWalletForm({ onDone }: { onDone: () => void }) {
             {selected && (
               <p className="text-xs text-cocoa-500">
                 موجودی کیف پول: {selected.walletBalance.toLocaleString("fa-IR")} تومان
+              </p>
+            )}
+            {isCredit && (
+              <p className="mt-1 text-xs text-cocoa-500">
+                مبلغ افزوده‌شده مثل پاداش خرید است و اگر تا ۳۰ روز استفاده نشود از کیف پول کسر می‌شود.
               </p>
             )}
             {overBalance && (
@@ -589,7 +625,7 @@ function AdminWalletPage() {
         <LoyaltyTiersForm />
       </div>
       <div className="mt-3">
-        <DeductWalletForm onDone={load} />
+        <ManageWalletForm onDone={load} />
       </div>
 
       <h2 className="mt-6 text-sm font-bold text-cocoa-900">موجودی مشتریان</h2>

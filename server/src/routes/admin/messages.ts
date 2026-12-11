@@ -29,8 +29,17 @@ adminMessagesRouter.get(
 adminMessagesRouter.get(
   "/unread-count",
   asyncHandler(async (_req, res) => {
-    const count = await prisma.adminMessage.count({ where: { isRead: false } });
-    res.json({ count });
+    const [count, latestNewOrder] = await Promise.all([
+      prisma.adminMessage.count({ where: { isRead: false } }),
+      prisma.adminMessage.findFirst({
+        where: { isRead: false, type: "new_order" },
+        orderBy: { createdAt: "desc" },
+        select: { createdAt: true },
+      }),
+    ]);
+    // The newest unread new-order message's time lets the panel chime on a genuinely newer
+    // order even when another message was read in the same poll window (a count wouldn't rise).
+    res.json({ count, latestNewOrderAt: latestNewOrder?.createdAt.getTime() ?? null });
   }),
 );
 

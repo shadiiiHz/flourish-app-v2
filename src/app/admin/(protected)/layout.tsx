@@ -56,7 +56,8 @@ export default function AdminProtectedLayout({ children }: { children: ReactNode
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
-  const lastUnreadCountRef = useRef<number | null>(null);
+  /** Time of the newest new-order message seen so far; undefined until the first poll, null if none yet. */
+  const lastNewOrderAtRef = useRef<number | null | undefined>(undefined);
   const playChimeRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
@@ -120,12 +121,15 @@ export default function AdminProtectedLayout({ children }: { children: ReactNode
     let cancelled = false;
     const refresh = () => {
       adminGetUnreadMessageCount()
-        .then(({ count }) => {
+        .then(({ count, latestNewOrderAt }) => {
           if (cancelled) return;
-          const previous = lastUnreadCountRef.current;
-          lastUnreadCountRef.current = count;
-          // A higher unread count means a new inbox message (e.g. a new site order) arrived.
-          if (previous !== null && count > previous) playChimeRef.current?.();
+          const previous = lastNewOrderAtRef.current;
+          // Baseline is the newest unread new-order time; it only moves forward, so reading
+          // messages never rewinds it and only a genuinely newer order rings the chime.
+          if (previous !== undefined && latestNewOrderAt !== null && latestNewOrderAt > (previous ?? 0)) {
+            playChimeRef.current?.();
+          }
+          lastNewOrderAtRef.current = Math.max(previous ?? 0, latestNewOrderAt ?? 0) || null;
           setUnreadCount(count);
         })
         .catch(() => {});

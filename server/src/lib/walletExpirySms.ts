@@ -1,6 +1,7 @@
 import { env } from "./env.js";
 import { formatJalaliDate, toPersianDigits } from "./customerDiscountSms.js";
 import { prisma } from "./prisma.js";
+import { EXPIRING_GRANT_TYPES } from "./wallet.js";
 import { sendPatternSms } from "./sms.js";
 import { getTehranHour, nextTehranHour } from "./tehranDate.js";
 
@@ -43,7 +44,7 @@ export async function sendCashbackExpiryReminders(): Promise<void> {
     const now = new Date();
     const lots = await prisma.walletTransaction.findMany({
       where: {
-        type: "cashback",
+        type: { in: EXPIRING_GRANT_TYPES },
         remainingAmount: { gt: 0 },
         reversedAt: null,
         expiryReminderSentAt: null,

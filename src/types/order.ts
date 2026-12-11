@@ -85,9 +85,11 @@ export type WalletTransactionType =
   | "refund"
   | "cashback_reversal"
   | "cashback_expired"
-  | "admin_deduction";
+  | "admin_deduction"
+  | "admin_credit";
 
 export const WALLET_TRANSACTION_TYPE_LABELS: Record<WalletTransactionType, string> = {
+  admin_credit: "افزایش دستی توسط ادمین",
   admin_deduction: "کسر بابت اصلاح خطای سیستمی",
   cashback: "پاداش خرید",
   redeem: "استفاده در سفارش",

@@ -1142,7 +1142,7 @@ export function adminGetMessages(page = 1, pageSize = 20) {
 }
 
 export function adminGetUnreadMessageCount() {
-  return apiFetch<{ count: number }>("/api/admin/messages/unread-count");
+  return apiFetch<{ count: number; latestNewOrderAt: number | null }>("/api/admin/messages/unread-count");
 }
 
 export function adminMarkMessageRead(id: string) {
@@ -1250,6 +1250,13 @@ export function adminUpdateLoyaltyTiers(
 
 export function adminDeductCustomerWallet(customerId: string, amount: number) {
   return apiFetch<{ walletBalance: number }>(`/api/admin/wallet/customers/${customerId}/deduct`, {
+    method: "POST",
+    body: JSON.stringify({ amount }),
+  });
+}
+
+export function adminCreditCustomerWallet(customerId: string, amount: number) {
+  return apiFetch<{ walletBalance: number }>(`/api/admin/wallet/customers/${customerId}/credit`, {
     method: "POST",
     body: JSON.stringify({ amount }),
   });
