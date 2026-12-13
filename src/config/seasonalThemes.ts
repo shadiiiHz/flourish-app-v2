@@ -80,7 +80,7 @@ export const YALDA_THEME_COLORS: Pick<
   "title" | "subtitle" | "panelBackground" | "panelBorder" | "panelShadow" | "titleColor" | "accent"
 > = {
   title: "طعم‌های یلدایی",
-  subtitle: "برای دورهمی‌های بلندترین شب سال",
+  subtitle: "برای دورهمی‌های بلندترین شب سال (آیتم‌های یلدایی، فقط از تاریخ ۲۵ آذر الی ۲ دی موجود می‌باشند.)",
   panelBackground: "linear-gradient(135deg, rgba(214,72,72,0.32), rgba(255,255,255,0.55) 55%, rgba(240,150,90,0.26))",
   panelBorder: "rgba(255,236,226,0.8)",
   panelShadow: "0 30px 60px -30px rgba(160,35,45,0.5)",

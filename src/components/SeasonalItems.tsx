@@ -161,7 +161,7 @@ function SeasonalItems({ items, theme: themeId }: SeasonalItemsProps) {
         )}
 
         {yaldaMode && (
-          <span className="pointer-events-none absolute top-0 left-0 z-20 flex h-16 w-16 shrink-0 items-start justify-center overflow-hidden md:-top-4 md:h-40 md:w-40">
+          <span className="pointer-events-none absolute -top-2 left-0 z-20 flex h-20 w-20 shrink-0 items-start justify-center overflow-hidden md:-top-4 md:h-40 md:w-40">
             <Image
               src="/assets/yalda/pomegranate-branch.webp"
               alt=""
@@ -232,7 +232,7 @@ function SeasonalItems({ items, theme: themeId }: SeasonalItemsProps) {
             />
           </span>
           )}
-          <div>
+          <div className={yaldaMode ? "pl-16 md:pl-0" : undefined}>
             <h2
               className="font-display text-xl font-bold sm:text-2xl"
               style={{ color: theme.titleColor }}
