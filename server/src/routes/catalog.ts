@@ -111,7 +111,7 @@ catalogRouter.get(
       getSettings(),
       prisma.product.findMany({
         where: { isSeasonal: true, isCombo: false, isVisible: true },
-        orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+        orderBy: [{ seasonalOrder: "asc" }, { sortOrder: "asc" }, { id: "asc" }],
         include: { variants: true, category: true, addons: addonsInclude, ...stockGroupInclude },
       }),
     ]);

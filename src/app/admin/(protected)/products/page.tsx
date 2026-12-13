@@ -68,6 +68,7 @@ interface FormValues {
   dependentIds: string[];
   isNew: boolean;
   isSeasonal: boolean;
+  seasonalOrder: string;
   isAvailable: boolean;
   /** Off hides the product from the storefront entirely. */
   isVisible: boolean;
@@ -100,6 +101,7 @@ const EMPTY_FORM: FormValues = {
   dependentIds: [],
   isNew: false,
   isSeasonal: false,
+  seasonalOrder: "",
   isAvailable: true,
   isVisible: true,
   allowPreorder: true,
@@ -341,6 +343,7 @@ function AdminProductsPage() {
           ...(values.stockSourceId ? {} : { dependentIds: values.dependentIds }),
           isNew: values.isNew,
           isSeasonal: values.isSeasonal,
+          seasonalOrder: Number(values.seasonalOrder) || 0,
           isAvailable: values.isAvailable,
           isVisible: values.isVisible,
           allowPreorder: values.allowPreorder,
@@ -418,6 +421,7 @@ function AdminProductsPage() {
         dependentIds: stockCandidates.filter((c) => c.stockSourceId === p.id).map((c) => c.id),
         isNew: p.isNew,
         isSeasonal: p.isSeasonal,
+        seasonalOrder: String(p.seasonalOrder ?? 0),
         isAvailable: p.isAvailable,
         isVisible: p.isVisible,
         allowPreorder: p.allowPreorder,
@@ -796,6 +800,7 @@ function AdminProductsPage() {
       { field: "stock", headerName: "موجودی", valueGetter: (_, row) => row.stock ?? "" },
       { field: "isNew", headerName: "جدید", valueGetter: (_, row) => (row.isNew ? "بله" : "خیر") },
       { field: "isSeasonal", headerName: "فصلی", valueGetter: (_, row) => (row.isSeasonal ? "بله" : "خیر") },
+      { field: "seasonalOrder", headerName: "ترتیب فصلی", type: "number", width: 110 },
       {
         field: "isAvailable",
         headerName: "موجود",
@@ -1169,6 +1174,23 @@ function AdminProductsPage() {
             />
             نمایش در بخش «فصلی»
           </label>
+          {formik.values.isSeasonal && (
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-cocoa-600">
+                ترتیب در بخش «فصلی» (عدد کمتر = زودتر)
+              </label>
+              <input
+                type="number"
+                min={0}
+                placeholder="0"
+                name="seasonalOrder"
+                value={formik.values.seasonalOrder}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                className="w-full rounded-xl border border-cocoa-900/10 px-3 py-2.5 text-sm outline-none focus:border-sand-400"
+              />
+            </div>
+          )}
           <label className="flex items-center gap-2 text-sm font-semibold text-cocoa-700">
             <input
               type="checkbox"

@@ -65,6 +65,8 @@ export interface AdminProduct {
   stockSourceId?: string | null;
   isNew: boolean;
   isSeasonal: boolean;
+  /** Position inside the homepage seasonal section (ascending). */
+  seasonalOrder: number;
   isAvailable: boolean;
   /** Off hides the product from the storefront entirely. */
   isVisible: boolean;

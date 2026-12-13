@@ -60,6 +60,7 @@ const productSchema = z.object({
   stockSourceId: z.string().min(1).nullable().optional(),
   isNew: z.boolean().optional(),
   isSeasonal: z.boolean().optional(),
+  seasonalOrder: z.number().int().optional(),
   isAvailable: z.boolean().optional(),
   /** Off hides the product from the storefront entirely. */
   isVisible: z.boolean().optional(),
