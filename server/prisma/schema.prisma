@@ -90,6 +90,8 @@ model Product {
   weight                  String?
   ingredients             String?
   servingSize             String?
+  /// Optional admin-defined table ({ headers, rows }) shown on the storefront behind a button, in place of the plain servingSize text.
+  servingTable            Json?
   discountPercent         Int?
   /// For a dependent product this is only a mirror of the parent's stock (1:1), kept in sync by lib/stock.ts — never edited directly.
   stock                   Int?
@@ -420,6 +422,8 @@ model AdminUser {
   passwordHash String
   name         String
   role         String   @default("admin")
+  /// Per-table DataGrid column visibility, keyed by table name: { orders: { phone: false } }.
+  gridColumns  Json     @default("{}")
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 }

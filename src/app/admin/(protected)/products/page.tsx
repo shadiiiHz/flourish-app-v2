@@ -4,6 +4,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import { useSearchParams } from "next/navigation";
 import { useFormik } from "formik";
 import * as Yup from "yup";
+import ServingTableEditor from "@/components/admin/ServingTableEditor";
 import { FileUp, Pencil, Plus, Trash2, Upload, X } from "lucide-react";
 import type { GridColDef, GridRowSelectionModel } from "@mui/x-data-grid";
 import Dialog from "@mui/material/Dialog";
@@ -56,6 +57,9 @@ interface FormValues {
   weightUnit: WeightUnit;
   ingredients: string;
   servingSize: string;
+  /** "text" uses servingSize; "table" uses servingTable (shown on the storefront behind a button). */
+  servingMode: "text" | "table";
+  servingTable: { headers: string[]; rows: string[][] };
   discountPercent: string;
   stock: string;
   /** Empty means the product keeps its own stock; otherwise it draws 1:1 from this parent product's stock. */
@@ -88,6 +92,8 @@ const EMPTY_FORM: FormValues = {
   weightUnit: "گرم",
   ingredients: "",
   servingSize: "",
+  servingMode: "text",
+  servingTable: { headers: ["", ""], rows: [["", ""]] },
   discountPercent: "",
   stock: "",
   stockSourceId: "",
@@ -104,6 +110,17 @@ const EMPTY_FORM: FormValues = {
   variants: [],
   addonIds: [],
 };
+
+/** The table to save: null unless table mode is on and at least one cell is filled; fully empty rows are dropped. */
+function buildServingTable(values: FormValues) {
+  if (values.servingMode !== "table") return null;
+  const headers = values.servingTable.headers.map((h) => h.trim());
+  const rows = values.servingTable.rows
+    .map((r) => r.map((c) => c.trim()))
+    .filter((r) => r.some(Boolean));
+  if (rows.length === 0) return null;
+  return { headers, rows };
+}
 
 function parseWeight(weight: string | null | undefined): {
   weightValue: string;
@@ -159,6 +176,7 @@ const validationSchema = Yup.object({
     .transform((v, orig) => (orig === "" ? null : v)),
   ingredients: Yup.string().trim(),
   servingSize: Yup.string().trim(),
+  servingMode: Yup.string().oneOf(["text", "table"]),
   discountPercent: Yup.number()
     .typeError("درصد تخفیف باید عدد باشد")
     .min(0, "حداقل صفر")
@@ -313,6 +331,7 @@ function AdminProductsPage() {
             : null,
           ingredients: values.ingredients.trim() || null,
           servingSize: values.servingSize.trim() || null,
+          servingTable: buildServingTable(values),
           discountPercent: values.discountPercent
             ? Number(values.discountPercent)
             : null,
@@ -385,6 +404,8 @@ function AdminProductsPage() {
         ...parseWeight(p.weight),
         ingredients: p.ingredients ?? "",
         servingSize: p.servingSize ?? "",
+        servingMode: p.servingTable ? "table" : "text",
+        servingTable: p.servingTable ?? EMPTY_FORM.servingTable,
         discountPercent:
           p.discountPercent != null ? String(p.discountPercent) : "",
         stock:
@@ -1067,17 +1088,42 @@ function AdminProductsPage() {
               </p>
             )}
           </div>
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-cocoa-600">
-              مناسب برای
-            </label>
-            <input
-              name="servingSize"
-              value={formik.values.servingSize}
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              className="w-full rounded-xl border border-cocoa-900/10 px-3 py-2.5 text-sm outline-none focus:border-sand-400"
-            />
+          <div className="sm:col-span-2">
+            <div className="mb-1 flex items-center justify-between gap-2">
+              <label className="block text-xs font-semibold text-cocoa-600">
+                مناسب برای
+              </label>
+              <div className="flex gap-1 rounded-full bg-sand-100 p-0.5 text-xs font-bold">
+                {(["text", "table"] as const).map((mode) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    onClick={() => formik.setFieldValue("servingMode", mode)}
+                    className={`rounded-full px-3 py-1 transition-colors ${
+                      formik.values.servingMode === mode
+                        ? "bg-white text-cocoa-900 shadow-sm"
+                        : "text-cocoa-600"
+                    }`}
+                  >
+                    {mode === "text" ? "متن" : "جدول"}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {formik.values.servingMode === "text" ? (
+              <input
+                name="servingSize"
+                value={formik.values.servingSize}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                className="w-full rounded-xl border border-cocoa-900/10 px-3 py-2.5 text-sm outline-none focus:border-sand-400"
+              />
+            ) : (
+              <ServingTableEditor
+                value={formik.values.servingTable}
+                onChange={(t) => formik.setFieldValue("servingTable", t)}
+              />
+            )}
             {formik.touched.servingSize && formik.errors.servingSize && (
               <p className="mt-1 text-xs font-semibold text-danger-500">
                 {formik.errors.servingSize}

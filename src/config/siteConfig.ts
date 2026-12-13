@@ -21,6 +21,8 @@ export interface MenuItemAddon {
   price: number
 }
 
+export type ServingTable = { headers: string[]; rows: string[][] }
+
 export interface MenuItem {
   id: string
   title: string
@@ -31,6 +33,8 @@ export interface MenuItem {
   weight?: string
   ingredients?: string
   servingSize?: string
+  /** Admin-defined table; when present the modal shows a button that opens it instead of the plain servingSize text. */
+  servingTable?: ServingTable
   discountPercent?: number
   /** Replaces discountPercent when this item is preordered. Undefined means preorders get the regular discount. */
   preorderDiscountPercent?: number

@@ -2,7 +2,7 @@ import { Router } from "express";
 import multer from "multer";
 import { parse as parseCsv } from "csv-parse/sync";
 import { z } from "zod";
-import type { Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import { prisma } from "../../lib/prisma.js";
 import { asyncHandler } from "../../lib/asyncHandler.js";
 import { parsePagination, parseSearch, paginatedResult } from "../../lib/pagination.js";
@@ -33,6 +33,13 @@ export const variantSchema = z.object({
   image: z.string().nullable().optional(),
 });
 
+const servingTableSchema = z
+  .object({
+    headers: z.array(z.string().trim().max(60)).min(1).max(8),
+    rows: z.array(z.array(z.string().trim().max(100))).min(1).max(40),
+  })
+  .refine((t) => t.rows.every((r) => r.length === t.headers.length));
+
 const productSchema = z.object({
   categoryId: z.string().min(1),
   title: z.string().min(1),
@@ -42,6 +49,11 @@ const productSchema = z.object({
   weight: z.string().nullable().optional(),
   ingredients: z.string().nullable().optional(),
   servingSize: z.string().nullable().optional(),
+  /** Null removes the table. */
+  servingTable: servingTableSchema
+    .nullable()
+    .optional()
+    .transform((t) => (t === null ? Prisma.DbNull : t)),
   discountPercent: z.number().int().min(0).max(100).nullable().optional(),
   stock: z.number().int().nonnegative().nullable().optional(),
   /** Makes this a dependent product: no own inventory, it draws 1:1 from this parent product's stock. */

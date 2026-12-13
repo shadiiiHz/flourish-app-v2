@@ -57,6 +57,7 @@ export interface AdminProduct {
   weight?: string | null;
   ingredients?: string | null;
   servingSize?: string | null;
+  servingTable?: { headers: string[]; rows: string[][] } | null;
   discountPercent?: number | null;
   /** For a dependent product (stockSourceId set) this is a read-only mirror of the parent's stock. */
   stock?: number | null;

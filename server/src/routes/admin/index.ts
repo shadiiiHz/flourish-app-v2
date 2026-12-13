@@ -14,6 +14,7 @@ import { adminComboRouter } from "./combo.js";
 import { adminMessagesRouter } from "./messages.js";
 import { adminAnalyticsRouter } from "./analytics.js";
 import { adminAddonsRouter } from "./addons.js";
+import { adminGridColumnsRouter } from "./gridColumns.js";
 
 export const adminRouter = Router();
 
@@ -32,3 +33,4 @@ adminRouter.use("/combo", adminComboRouter);
 adminRouter.use("/messages", adminMessagesRouter);
 adminRouter.use("/analytics", adminAnalyticsRouter);
 adminRouter.use("/addons", adminAddonsRouter);
+adminRouter.use("/grid-columns", adminGridColumnsRouter);

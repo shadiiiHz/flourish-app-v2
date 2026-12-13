@@ -114,6 +114,7 @@ interface ApiProduct {
   weight?: string | null;
   ingredients?: string | null;
   servingSize?: string | null;
+  servingTable?: { headers: string[]; rows: string[][] } | null;
   discountPercent?: number | null;
   preorderDiscountPercent?: number | null;
   stock?: number | null;
@@ -168,6 +169,7 @@ function mapProduct(p: ApiProduct, categoryTitle: string): MenuItem {
     weight: p.weight ?? undefined,
     ingredients: p.ingredients ?? undefined,
     servingSize: p.servingSize ?? undefined,
+    servingTable: p.servingTable ?? undefined,
     discountPercent: p.discountPercent ?? undefined,
     preorderDiscountPercent: p.preorderDiscountPercent ?? undefined,
     stock: p.stock ?? undefined,
@@ -1267,4 +1269,15 @@ export function adminGetCustomerWalletTransactions(customerId: string, page = 1,
   return apiFetch<Paginated<AdminWalletTransaction>>(
     `/api/admin/wallet/customers/${customerId}/transactions?${params.toString()}`,
   );
+}
+
+export function adminGetGridColumns() {
+  return apiFetch<Record<string, Record<string, boolean>>>("/api/admin/grid-columns");
+}
+
+export function adminSaveGridColumns(table: string, model: Record<string, boolean>) {
+  return apiFetch<void>(`/api/admin/grid-columns/${encodeURIComponent(table)}`, {
+    method: "PUT",
+    body: JSON.stringify(model),
+  });
 }

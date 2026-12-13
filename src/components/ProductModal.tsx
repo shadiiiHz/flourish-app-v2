@@ -24,6 +24,7 @@ function ProductModal({
 }) {
   const [variantModalOpen, setVariantModalOpen] = useState(false);
   const [addonModalOpen, setAddonModalOpen] = useState(false);
+  const [tableOpen, setTableOpen] = useState(false);
   const { lines, addToCart, notify, getQuantity, setQuantity, lineKeyFor, isGroupAtMax } = useCart();
   const { orderType, preorder } = useOrderType();
   const discountPercent = getEffectiveDiscountPercent(item, orderType);
@@ -156,7 +157,7 @@ function ProductModal({
             </p>
           </div>
 
-          {(item.weight || item.ingredients || item.servingSize) && (
+          {(item.weight || item.ingredients || item.servingSize || item.servingTable) && (
             <div className="flex flex-col gap-2 border-t border-white/50 pt-4">
               {item.weight && (
                 <div className="flex items-center justify-between text-sm">
@@ -164,7 +165,41 @@ function ProductModal({
                   <span className="text-cocoa-600">{toPersianDigits(item.weight)}</span>
                 </div>
               )}
-              {item.servingSize && (
+              {item.servingTable && (
+                <div className="flex items-center justify-between text-sm">
+                  <span className="font-semibold text-cocoa-700">مناسب برای</span>
+                  <button
+                    type="button"
+                    onClick={() => setTableOpen((o) => !o)}
+                    className="rounded-full bg-sand-100 px-3 py-1 text-xs font-bold text-cocoa-900 transition-transform active:scale-95"
+                  >
+                    {tableOpen ? "بستن جدول" : "مشاهده جدول"}
+                  </button>
+                </div>
+              )}
+              {item.servingTable && tableOpen && (
+                <div className="overflow-x-auto rounded-xl border border-cocoa-900/10 bg-white/60">
+                  <table className="w-full text-center text-xs">
+                    <thead>
+                      <tr className="bg-sand-100 text-cocoa-900">
+                        {item.servingTable.headers.map((h, i) => (
+                          <th key={i} className="px-3 py-2 font-bold">{toPersianDigits(h)}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {item.servingTable.rows.map((row, r) => (
+                        <tr key={r} className="border-t border-cocoa-900/10 text-cocoa-600">
+                          {row.map((cell, c) => (
+                            <td key={c} className="px-3 py-2">{toPersianDigits(cell)}</td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+              {item.servingSize && !item.servingTable && (
                 <div className="flex items-center justify-between text-sm">
                   <span className="font-semibold text-cocoa-700">مناسب برای</span>
                   <span className="text-cocoa-600">{toPersianDigits(item.servingSize)}</span>

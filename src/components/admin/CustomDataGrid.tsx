@@ -12,6 +12,7 @@ import {
   useGridApiContext,
   type DataGridProps,
   type GridColDef,
+  type GridColumnVisibilityModel,
   type GridRowId,
   type GridRowSelectionModel,
   type GridSortModel,
@@ -19,6 +20,7 @@ import {
   type GridValidRowModel,
 } from "@mui/x-data-grid";
 import { downloadXlsx } from "@/lib/xlsx";
+import { adminGetGridColumns, adminSaveGridColumns } from "@/lib/api";
 
 /**
  * With server-side pagination, MUI's header "select all" checkbox can't
@@ -173,8 +175,36 @@ export function CustomDataGrid<R extends GridValidRowModel>({
     onQueryChange(queryState);
   }, [onQueryChange, queryState]);
 
+  // Remember which columns the admin hid/showed, per table (keyed by exportFileName).
+  const storageKey = exportFileName ?? null;
+  const [columnVisibility, setColumnVisibility] =
+    useState<GridColumnVisibilityModel>(
+      props.initialState?.columns?.columnVisibilityModel ?? {},
+    );
+
+  useEffect(() => {
+    if (!storageKey) return;
+    let cancelled = false;
+    adminGetGridColumns()
+      .then((all) => {
+        if (!cancelled && all[storageKey]) setColumnVisibility(all[storageKey]);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [storageKey]);
+
+  const handleColumnVisibilityChange = (model: GridColumnVisibilityModel) => {
+    setColumnVisibility(model);
+    if (!storageKey) return;
+    void adminSaveGridColumns(storageKey, model).catch(() => {});
+  };
+
   return (
     <DataGrid
+      columnVisibilityModel={columnVisibility}
+      onColumnVisibilityModelChange={handleColumnVisibilityChange}
       sortingMode="server"
       sortModel={queryState.sortModel}
       onSortModelChange={(model) =>
