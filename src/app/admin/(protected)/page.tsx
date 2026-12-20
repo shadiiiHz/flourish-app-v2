@@ -12,6 +12,7 @@ import {
   type TopLoyaltyCustomer,
 } from "@/lib/api";
 import VisitsLineChart from "@/components/admin/VisitsLineChart";
+import SystemErrorNotice from "@/components/admin/SystemErrorNotice";
 
 function StatCard({
   label,
@@ -110,7 +111,14 @@ interface Stats {
   customers: number;
 }
 
+/** Temporary: set to false to bring the real dashboard back. */
+const SHOW_SYSTEM_ERROR = true;
+
 function AdminDashboardPage() {
+  return SHOW_SYSTEM_ERROR ? <SystemErrorNotice /> : <AdminDashboardContent />;
+}
+
+function AdminDashboardContent() {
   const [stats, setStats] = useState<Stats | null>(null);
 
   useEffect(() => {
