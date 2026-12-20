@@ -51,7 +51,6 @@ export default function SystemErrorNotice() {
             className="sys-err-anim relative"
             style={{ animation: "sys-err-shake 4s ease-in-out infinite" }}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/assets/system-error.jpg"
               alt="خطای سیستم"
@@ -109,7 +108,6 @@ export default function SystemErrorNotice() {
           onClick={() => setRevealed(false)}
           className="fixed inset-0 z-50 flex cursor-pointer items-center justify-center bg-black/70 p-4"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/assets/system-error-2.jpg"
             alt=""
