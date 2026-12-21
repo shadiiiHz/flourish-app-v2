@@ -112,7 +112,7 @@ interface Stats {
 }
 
 /** Temporary: set to false to bring the real dashboard back. */
-const SHOW_SYSTEM_ERROR = true;
+const SHOW_SYSTEM_ERROR = false;
 
 function AdminDashboardPage() {
   return SHOW_SYSTEM_ERROR ? <SystemErrorNotice /> : <AdminDashboardContent />;
