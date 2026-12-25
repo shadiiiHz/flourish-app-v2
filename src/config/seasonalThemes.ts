@@ -94,7 +94,7 @@ export const CHRISTMAS_THEME_COLORS: Pick<
   "title" | "subtitle" | "panelBackground" | "panelBorder" | "panelShadow" | "titleColor" | "accent"
 > = {
   title: "طعم‌های کریسمسی",
-  subtitle: "گرمای یک لقمه در شب‌های برفی کریسمس",
+  subtitle: "گرمای یک لقمه در شب‌های سرد کریسمس",
   panelBackground:
     "radial-gradient(ellipse 45% 70% at 0% 100%, rgba(86,160,110,0.12), transparent), radial-gradient(ellipse 45% 70% at 100% 100%, rgba(86,160,110,0.12), transparent), linear-gradient(225deg, rgba(214,72,72,0.14), rgba(255,255,255,0.58) 35%, rgba(150,190,240,0.2) 75%, rgba(255,255,255,0.5))",
   panelBorder: "rgba(255,255,255,0.85)",
