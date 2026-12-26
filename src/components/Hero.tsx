@@ -46,7 +46,7 @@ function Hero({ slides }: HeroProps) {
         className="relative mx-auto max-w-6xl overflow-hidden rounded-[2.25rem] border border-sand-100 shadow-[0_30px_60px_-25px_rgba(138,84,39,0.35)] sm:rounded-[3rem]"
       >
         <motion.div
-          className="relative h-[300px] touch-pan-y sm:h-[420px] md:h-[460px]"
+          className="relative aspect-[8/3] touch-pan-y sm:aspect-auto sm:h-[420px] md:h-[460px]"
           onPanStart={() => setIsPaused(true)}
           onPanEnd={handlePanEnd}
         >
@@ -66,7 +66,7 @@ function Hero({ slides }: HeroProps) {
         </motion.div>
 
         {/* dots */}
-        <div className="absolute inset-x-0 bottom-5 flex items-center justify-center gap-2 sm:bottom-7">
+        <div className="absolute inset-x-0 bottom-2 flex items-center justify-center gap-2 sm:bottom-7">
           {slides.map((s, i) => (
             <button
               key={s.id}

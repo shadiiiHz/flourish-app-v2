@@ -82,7 +82,7 @@ function Categories({ tabs, categoriesByTab }: CategoriesProps) {
   };
 
   return (
-    <section className="relative px-3 py-16 sm:px-6">
+    <section className="relative px-3 pb-16 pt-8 sm:px-6 sm:py-16">
       {halloweenMode && (
 <motion.img
         src="/assets/halloween/floating-ghost.svg"
